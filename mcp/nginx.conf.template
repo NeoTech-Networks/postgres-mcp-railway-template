@@ -29,6 +29,11 @@ http {
   uwsgi_temp_path       @@NGINX_DIR@@/uwsgi;
   scgi_temp_path        @@NGINX_DIR@@/scgi;
 
+  # The default 64-byte bucket cannot hold "Bearer <key>" for a real key
+  # (a 64-character key makes a 71-byte string), and nginx then refuses to
+  # start ("could not build map_hash"). 256 fits keys up to about 240 chars.
+  map_hash_bucket_size 256;
+
   map $http_authorization $mcp_auth_ok {
     default 0;
     "Bearer @@MCP_AUTH_KEY@@" 1;

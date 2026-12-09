@@ -232,7 +232,7 @@ jobs:
 
           # Key set: nginx on 3000, postgres-mcp on loopback 8000.
           docker run -d --name mcp-auth --network ci-net \
-            -e DATABASE_URI="$DB" -e PORT=3000 -e MCP_AUTH_KEY=mcpkey \
+            -e DATABASE_URI="$DB" -e PORT=3000 -e MCP_AUTH_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
             -p 3000:3000 mcp:ci
           # Key unset: postgres-mcp on 3000 directly, as today.
           docker run -d --name mcp-open --network ci-net \
@@ -240,7 +240,7 @@ jobs:
             -p 3001:3000 mcp:ci
           # Gateway in front of the keyed mcp, sending the mcp key upstream.
           docker run -d --name gw-e2e --network ci-net \
-            -e API_KEYS=clientkey -e UPSTREAM_KEY=mcpkey \
+            -e API_KEYS=clientkey -e UPSTREAM_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
             -e MCP_HOST=mcp-auth -e MCP_PORT=3000 -e PORT=8080 \
             -p 8080:8080 gateway:ci
 
@@ -256,7 +256,7 @@ jobs:
               --data @init.json "$@"
           }
           for i in $(seq 1 60); do
-            a=$(init -H 'Authorization: Bearer mcpkey' http://localhost:3000/mcp || true)
+            a=$(init -H 'Authorization: Bearer 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' http://localhost:3000/mcp || true)
             b=$(init http://localhost:3001/mcp || true)
             [ "$a" = 200 ] && [ "$b" = 200 ] && break
             sleep 2
@@ -284,9 +284,9 @@ jobs:
           [ "$(init -H 'Authorization: Bearer wrongkey' http://localhost:3000/mcp)" = 401 ]
 
           echo "MCP_AUTH_KEY set: initialize with the right key succeeds"
-          [ "$(init -H 'Authorization: Bearer mcpkey' http://localhost:3000/mcp)" = 200 ]
+          [ "$(init -H 'Authorization: Bearer 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' http://localhost:3000/mcp)" = 200 ]
           body=$(curl -s --max-time 15 -X POST \
-            -H 'Authorization: Bearer mcpkey' \
+            -H 'Authorization: Bearer 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' \
             -H 'Content-Type: application/json' \
             -H 'Accept: application/json, text/event-stream' \
             --data @init.json http://localhost:3000/mcp || true)
